@@ -1,4 +1,48 @@
 body {
     margin: 0;
-    font-family: sans-serif;
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: white;
+    text-align: center;
+}
+
+h1 {
+    margin-top: 20px;
+}
+
+.boards {
+    display: flex;
+    justify-content: center;
+    gap: 50px;
+    margin-top: 20px;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(10, 35px);
+    grid-template-rows: repeat(10, 35px);
+    gap: 2px;
+}
+
+.cell {
+    border: none;
+    background: #1d3557;
+    cursor: pointer;
+}
+
+.cell.ship {
+    background: #457b9d;
+}
+
+.cell.hit {
+    background: crimson;
+}
+
+.cell.miss {
+    background: gray;
+}
+
+.status {
+    margin-top: 10px;
+    font-size: 1.2rem;
 }

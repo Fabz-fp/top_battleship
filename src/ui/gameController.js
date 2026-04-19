@@ -1,5 +1,5 @@
-import Player from '../logic/player';
-import { createLayout, renderBoard, setStatus} from './dom';
+import Player from '../logic/player.js';
+import { createLayout, renderBoard, setStatus} from './dom.js';
 
 let human;
 let computer;
