@@ -4,6 +4,10 @@ export function createLayout() {
     app.innerHTML = `
         <h1>Battleship</h1>
 
+        <div class="controls">
+            <button id="rotate-btn">Rotate: Horizontal</button>
+        </div>
+
         <div class="status" id="status"></div>
 
         <div class="boards">

@@ -3,37 +3,30 @@ import { createLayout, renderBoard, setStatus} from './dom.js';
 
 let human;
 let computer;
+
+let gameStarted = false;
 let gameOver = false;
 
-function placeShips(player, random = false) {
-    const fleet = [5, 4, 3, 2, 1];
+let direction = 'horizontal';
 
-    if (!random) { 
-        player.gameboard.placeShip(5, [0, 0], 'horizontal');
-        player.gameboard.placeShip(4, [2, 2], 'vertical');
-        player.gameboard.placeShip(3, [6, 1], 'vertical');
-        player.gameboard.placeShip(3, [4, 7], 'horizontal');
-        player.gameboard.placeShip(2, [8, 5], 'vertical');
-        return;
-    }
-    
+const fleet = [5, 4, 3, 2, 1];
+let currentShipIndex = 0;
+
+function randomPlaceComputer() {
     fleet.forEach((length) => {
         let placed = false;
 
         while (!placed) {
-            const direction = Math.random() < 5 ? 'horizontal' : 'vertical';
-
+            const direction = Math.random() < 0.5 ? 'horizontal' : 'vertical';
             const x = Math.floor(Math.random() * 10);
             const y = Math.floor(Math.random() * 10);
 
             try {
-                player.gameboard.placeShip(length, [x, y], direction);
+                computer.gameboard.placeShip(length, [x, y], direction);
                 placed = true;
-            } catch (error) {
-
-            }
+            } catch {}
         }
-    })
+    });
 }
 
 function render() {
@@ -43,18 +36,54 @@ function render() {
     renderBoard(playerBoard, human.gameboard, false);
     renderBoard(enemyBoard, computer.gameboard, true);
 
-    attachEnemyListeners();
+    if (!gameStarted) {
+        attachPlacementListeners();
+    } else {
+        attachAttackListeners();
+    }
 }
 
-function attachEnemyListeners() {
-    const cells = document.querySelectorAll('#enemy-board .cell');
+function attachPlacementListeners() {
+    const cells = document.querySelectorAll('#player-board .cell');
 
     cells.forEach((cell) => {
-        cell.addEventListener('click', handlePlayerAttacks);
+        cell.addEventListener('click', handlePlacement);
     });
 }
 
-function handlePlayerAttacks(e) {
+function handlePlacement(e) {
+    const x = Number(e.target.dataset.x);
+    const y = Number(e.target.dataset.y);
+
+    const length = fleet[currentShipIndex];
+    
+    try {
+        human.gameboard.placeShip(length, [x, y], direction);
+
+        currentShipIndex++;
+
+        if (currentShipIndex >= fleet.length) {
+            gameStarted = true;
+            setStatus('Battle started! Your turn.');
+        } else {
+            setStatus(`Place ship length ${fleet[currentShipIndex]}`);
+        }
+
+        render();
+    } catch {
+        setStatus('Invalid placement.');
+    }
+}
+
+function attachAttackListeners() {
+    const cells = document.querySelectorAll('#enemy-board .cell');
+
+    cells.forEach((cell) => {
+        cell.addEventListener('click', handleAttack);
+    });
+}
+
+function handleAttack(e) {
     if (gameOver) return;
 
     const x = Number(e.target.dataset.x);
@@ -73,32 +102,47 @@ function handlePlayerAttacks(e) {
         return;
     }
 
-    computerTurn();
-
-    render();
-}
-
-function computerTurn() {
     computer.randomAttack(human.gameboard);
 
     if (human.gameboard.allShipsSunk()) {
+        render();
         setStatus('Computer wins!');
         gameOver = true;
         return;
     }
 
-    setStatus('Your turn');
+    render();
 }
 
 export default function startGame() {
     human = new Player('human');
     computer = new Player('computer');
 
-    placeShips(human, false);
-    placeShips(computer, true);
-
     createLayout();
-    render();
 
-    setStatus('Your turn');
+    randomPlaceComputer();
+
+    const rotateBtn = document.getElementById('rotate-btn');
+
+    rotateBtn.addEventListener('click', () => {
+        direction = 
+            direction === 'horizontal'
+            ? 'vertical'
+            : 'horizontal';
+
+        updateRotateBtn();
+    });
+
+    function updateRotateBtn() {
+        const nextDirection =
+            direction === 'horizontal'
+            ? 'vertical'
+            : 'horizontal';
+
+        rotateBtn.textContent = `Rotate ${nextDirection[0].toUpperCase() + nextDirection.slice(1)}`;
+    }
+
+    setStatus(`Place ship length ${fleet[0]}`);
+    updateRotateBtn();
+    render();
 }
