@@ -41,7 +41,7 @@ export function renderBoard(boardElement, gameboard, hideShips = false) {
                 ([mx, my]) => mx === x && my === y
             );
 
-            if (hasShip && !hideShips) {
+            if (hasShip && !hideShips && !attacked) {
                 cell.classList.add('ship');
             }
 
